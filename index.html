@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Galaxia Te Quiero</title>
+<style>
+  body { margin: 0; overflow: hidden; background: black; }
+  canvas { display: block; }
+</style>
+</head>
+<body>
+<canvas id="canvas"></canvas>
+<script>
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+let width = window.innerWidth;
+let height = window.innerHeight;
+canvas.width = width;
+canvas.height = height;
+
+// Mensaje central
+const mensaje = "TE QUIERO ❤️";
+
+// Partículas: corazones y perritos
+let particles = [];
+const colors = ["red","pink","white","yellow","magenta"];
+const shapes = ["❤️","🐶"];
+
+for(let i=0;i<100;i++){
+  particles.push({
+    x: Math.random()*width,
+    y: Math.random()*height,
+    z: Math.random()*3 + 1, // profundidad
+    vx: (Math.random()-0.5)*2,
+    vy: (Math.random()-0.5)*2,
+    color: colors[Math.floor(Math.random()*colors.length)],
+    shape: shapes[Math.floor(Math.random()*shapes.length)],
+    size: Math.random()*20 + 10
+  });
+}
+
+// Dibujar mensaje central
+function drawMessage(){
+  ctx.save();
+  ctx.translate(width/2, height/2);
+  ctx.fillStyle = "pink";
+  ctx.shadowColor = "rgba(255,192,203,0.9)";
+  ctx.shadowBlur = 40;
+  ctx.font = "80px Arial";
+  ctx.textAlign = "center";
+  ctx.fillText(mensaje, 0, 0);
+  ctx.restore();
+}
+
+// Animar partículas
+function drawParticles(){
+  particles.forEach(p=>{
+    ctx.font = `${p.size*p.z/15}px Arial`;
+    ctx.shadowColor = p.color;
+    ctx.shadowBlur = 15*p.z;
+    ctx.fillStyle = p.color;
+    ctx.fillText(p.shape, p.x, p.y);
+
+    p.x += p.vx*p.z*0.5;
+    p.y += p.vy*p.z*0.5;
+
+    if(p.x<0||p.x>width) p.vx*=-1;
+    if(p.y<0||p.y>height) p.vy*=-1;
+
+    // Cambiar color aleatorio
+    if(Math.random()<0.02){
+      p.color = colors[Math.floor(Math.random()*colors.length)];
+      p.shape = shapes[Math.floor(Math.random()*shapes.length)];
+    }
+  });
+}
+
+// Animación principal
+function animate(){
+  ctx.clearRect(0,0,width,height);
+  
+  // Fondo galaxia: estrellas aleatorias
+  for(let i=0;i<5;i++){
+    let starX = Math.random()*width;
+    let starY = Math.random()*height;
+    ctx.fillStyle = "white";
+    ctx.globalAlpha = Math.random()*0.5;
+    ctx.fillRect(starX, starY, 2, 2);
+    ctx.globalAlpha = 1;
+  }
+
+  drawParticles();
+  drawMessage();
+  requestAnimationFrame(animate);
+}
+
+animate();
+
+// Ajustar tamaño al cambiar ventana
+window.addEventListener('resize', ()=>{
+  width = window.innerWidth;
+  height = window.innerHeight;
+  canvas.width = width;
+  canvas.height = height;
+});
+</script>
+</body>
+</html>
